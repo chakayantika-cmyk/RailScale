@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RailMind | Smart Train Booking</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo-container">
+                <i class="fa-solid fa-train-subway logo-icon"></i>
+                <span class="logo-text">RailMind</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-view="search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Smart Search</span>
+                </li>
+                <li data-view="tracker">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Live Tracker</span>
+                </li>
+                <li data-view="pnr">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>PNR Status</span>
+                </li>
+                <li data-view="history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>History</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Search View -->
+            <section id="view-search" class="view active">
+                <header class="view-header">
+                    <h1>Find Your Seat, Instantly.</h1>
+                    <p>Bypass the waitlist with our Smart Segment Detection algorithm.</p>
+                </header>
+
+                <div class="search-card glass-panel">
+                    <form id="search-form">
+                        <div class="input-group">
+                            <label for="from-station"><i class="fa-solid fa-location-arrow"></i> From</label>
+                            <input type="text" id="from-station" placeholder="e.g. Kolkata (HWH)" value="Kolkata (HWH)" required>
+                        </div>
+                        <div class="input-divider"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                        <div class="input-group">
+                            <label for="to-station"><i class="fa-solid fa-location-dot"></i> To</label>
+                            <input type="text" id="to-station" placeholder="e.g. New Jalpaiguri (NJP)" value="New Jalpaiguri (NJP)" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="date"><i class="fa-regular fa-calendar"></i> Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <button type="submit" class="btn-primary search-btn">
+                            <span>Search Trains</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Container (Hidden by default) -->
+                <div id="results-container" class="results-container hidden">
+                    <!-- Fully Booked Alert -->
+                    <div class="alert fully-booked-alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <div class="alert-content">
+                            <h4>Direct Trains are Fully Booked</h4>
+                            <p>No seats available on direct routes from Kolkata to NJP for your selected date. But don't worry, <strong>RailMind found a smart alternative.</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Smart Journey Connect -->
+                    <div class="smart-journey-card glass-panel">
+                        <div class="card-header">
+                            <span class="badge smart-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Smart Segment Match</span>
+                            <h3>The RailMind Route</h3>
+                        </div>
+                        
+                        <!-- Leg 1 -->
+                        <div class="journey-leg">
+                            <div class="leg-info">
+                                <span class="leg-number">TRAIN 1</span>
+                                <h4>Padatik Express (12377)</h4>
+                                <div class="times">
+                                    <span class="time">23:20</span> <span class="station">Kolkata (SDAH)</span>
+                                    <i class="fa-solid fa-arrow-right list-arrow"></i>
+                                    <span class="time">05:40</span> <span class="station">Malda Town (MLDT)</span>
+                                </div>
+                            </div>
+                            <div class="leg-status available">
+                                <i class="fa-solid fa-couch"></i> Sleeper: <strong>Available (42)</strong>
+                            </div>
+                        </div>
+
+                        <div class="journey-connector">
+                            <i class="fa-solid fa-link"></i>
+                            <span>Switch trains at Malda Town (1h 15m layover)</span>
+                        </div>
+
+                        <!-- Leg 2 -->
+                        <div class="journey-leg">
+                            <div class="leg-info">
+                                <span class="leg-number">TRAIN 2</span>
+                                <h4>Uttarbanga Express (13147)</h4>
+                                <div class="times">
+                                    <span class="time">06:55</span> <span class="station">Malda Town (MLDT)</span>
+                                    <i class="fa-solid fa-arrow-right list-arrow"></i>
+                                    <span class="time">11:50</span> <span class="station">New Jalpaiguri (NJP)</span>
+                                </div>
+                            </div>
+                            <div class="leg-status available">
+                                <i class="fa-solid fa-couch"></i> 3AC: <strong>Available (18)</strong>
+                            </div>
+                        </div>
+
+                        <div class="fare-comparison">
+                            <div class="fare-item tout">
+                                <span class="label">Typical Scalper Price</span>
+                                <span class="amount">₹1,200</span>
+                            </div>
+                            <div class="fare-item smart">
+                                <span class="label">RailMind Total Cost</span>
+                                <span class="amount highlight">₹475</span>
+                                <span class="savings">Save ₹725</span>
+                            </div>
+                        </div>
+
+                        <!-- Segment Bar Chart -->
+                        <div class="segment-analysis">
+                            <h4>Why this works: Segment Availability</h4>
+                            <div class="chart-container">
+                                <div class="bar-group">
+                                    <span class="bar-label">Kolkata -> Malda</span>
+                                    <div class="bar-track"><div class="bar fill green" style="width: 80%;">42 seats</div></div>
+                                </div>
+                                <div class="bar-group">
+                                    <span class="bar-label">Malda -> NJP</span>
+                                    <div class="bar-track"><div class="bar fill orange" style="width: 45%;">18 seats</div></div>
+                                </div>
+                                <div class="bar-group">
+                                    <span class="bar-label">Direct (Kolkata -> NJP)</span>
+                                    <div class="bar-track"><div class="bar fill red" style="width: 5%;">WL 124</div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn-primary book-btn">Proceed to Book Both Legs</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tracker View -->
+            <section id="view-tracker" class="view hidden">
+                <header class="view-header">
+                    <h1>Live Train Tracker</h1>
+                    <p>Track your train in real-time with high-resolution satellite imagery.</p>
+                </header>
+                <div class="tracker-container glass-panel">
+                     <div class="map-toolbar">
+                        <div class="train-selector">
+                            <select id="tracking-train">
+                                <option value="12377">Padatik Express (12377)</option>
+                                <option value="13147">Uttarbanga Express (13147)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="map" class="map-view"></div>
+                </div>
+            </section>
+
+            <!-- PNR View Placeholder -->
+            <section id="view-pnr" class="view hidden">
+                <header class="view-header">
+                    <h1>PNR Status</h1>
+                </header>
+                <div class="glass-panel empty-state">
+                    <i class="fa-solid fa-ticket-simple display-icon"></i>
+                    <h3>Check your booking status</h3>
+                    <p>Enter your 10-digit PNR number below.</p>
+                    <div class="input-group center-input">
+                        <input type="text" placeholder="Enter PNR" maxlength="10">
+                        <button class="btn-primary">Check Status</button>
+                    </div>
+                </div>
+            </section>
+
+             <!-- History View Placeholder -->
+             <section id="view-history" class="view hidden">
+                <header class="view-header">
+                    <h1>Booking History</h1>
+                </header>
+                <div class="glass-panel empty-state">
+                    <i class="fa-solid fa-clock-rotate-left display-icon"></i>
+                    <h3>No past bookings found</h3>
+                    <p>Your smart segment bookings will appear here.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
